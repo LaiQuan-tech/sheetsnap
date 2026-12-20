@@ -477,6 +477,32 @@
     .out .cols.one ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 26px}
     .out .cols.one .rec:last-child{border-bottom:1px solid var(--prule)}
   }
+  /* ── 桌機首頁（v106）──
+     左邊標題＋輸入區＋適用的表，右邊轉換前後對照，一個畫面就講完；其餘三段並排在下面。
+     HTML 的順序沒動（手機與爬蟲照舊），只用格線重排：header 與 .about 用 display:contents
+     攤平，裡面的段落才能直接排進 .wrap 的六欄。
+     選看法（picking）與觀看者不套用，維持原本的窄欄。 */
+  @media (min-width:900px){
+    body:not(.result):not(.picking):not(.viewer) .wrap{max-width:1180px;padding:28px 32px 60px;display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));column-gap:28px;align-items:start;
+      grid-template-rows:auto auto auto 1fr}
+    body:not(.result):not(.picking):not(.viewer) header,body:not(.result):not(.picking):not(.viewer) .about{display:contents}
+    body:not(.result):not(.picking):not(.viewer) header .logo{grid-column:1/4;grid-row:1}
+    body:not(.result):not(.picking):not(.viewer) header .logo img{height:42px}
+    body:not(.result):not(.picking):not(.viewer) #lang{position:static;grid-column:4/7;grid-row:1;justify-self:end;align-self:center;max-width:none;font-size:13px}
+    body:not(.result):not(.picking):not(.viewer) header h1{grid-column:1/4;grid-row:2;margin:56px 0 0;color:var(--ink);font-family:"Noto Serif TC",serif;
+      font-size:clamp(32px,3.6vw,46px);line-height:1.25;font-weight:900;text-wrap:balance}
+    body:not(.result):not(.picking):not(.viewer) .panel.input{grid-column:1/4;grid-row:3;margin-top:26px;padding:20px}
+    body:not(.result):not(.picking):not(.viewer) .about .mo{grid-column:span 2;margin:56px 0 0}
+    body:not(.result):not(.picking):not(.viewer) .about .mo:nth-of-type(1){grid-column:1/4;grid-row:4;margin-top:30px}
+    body:not(.result):not(.picking):not(.viewer) .about .mo:nth-of-type(2){grid-column:4/7;grid-row:2/5;margin:56px 0 0;padding-inline-start:24px}
+    body:not(.result):not(.picking):not(.viewer) .about .mo:nth-of-type(1) h2{font-size:19px}
+    body:not(.result):not(.picking):not(.viewer) .about h2{font-size:23px}
+    /* .tabs 的 display:flex 會蓋過 hidden，空的也會佔掉格線的兩格 */
+    body:not(.result):not(.picking):not(.viewer) .tabs{display:none}
+    body:not(.result):not(.picking):not(.viewer) .about .fine{grid-column:1/-1;margin:52px 0 20px}
+    body:not(.result):not(.picking):not(.viewer) .about details,body:not(.result):not(.picking):not(.viewer) .wrap > .ver{grid-column:2/6}
+  }
 </style>
 </head>
 <body>
@@ -653,14 +679,14 @@
     <details><summary data-i18n="q6">Are the numbers calculated?</summary><p data-i18n="f6">No. Every number is quoted from the sheet as-is; nothing is summed or computed.</p></details>
   </section>
   <p class="made" id="made" hidden data-i18n="made">Made with <a href='./'>SheetSnap</a> · turn your own spreadsheet into this</p>
-  <p class="ver">SheetSnap v105<button type="button" id="hardReload" data-i18n="reload">Reload latest version</button></p>
+  <p class="ver">SheetSnap v106<button type="button" id="hardReload" data-i18n="reload">Reload latest version</button></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- 改引擎時要把 v 往上加，否則瀏覽器會繼續跑快取裡的舊版 -->
-<script src="detect.js?v=105"></script>
-<script src="i18n.js?v=105"></script>
+<script src="detect.js?v=106"></script>
+<script src="i18n.js?v=106"></script>
 <script>
 var $ = function(id){ return document.getElementById(id) };
 var A = null, raw = null, TABLES = [], cur = 0, sheetKey = 'local';
@@ -1339,6 +1365,7 @@ function renderShare(viewId){
 var PICKED = [];
 function showPicker(showAll){
   document.body.classList.remove('result');
+  document.body.classList.add('picking');
   buildViews();
   var el = $('pick');
   var extra = ALL_VIEWS.filter(function(v){
@@ -1367,6 +1394,7 @@ function showPicker(showAll){
 function applyView(v, remember){
   VIEW = v;
   outMode = '';                  // 每種看法各有合適的預設，不沿用上一個看法手動選的
+  document.body.classList.remove('picking');
   document.body.classList.add('result');
   focusFilter = v.filter || null;
   outPicks = {}; whoQ = '';      // 換看法就換一組名字，舊的搜尋字留著沒意義
