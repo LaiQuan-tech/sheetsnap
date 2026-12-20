@@ -414,6 +414,69 @@
   .out .k{color:var(--pmuted)}
   .out .v{white-space:pre-wrap}
   .out .none{padding:70px 20px;text-align:center;color:var(--pmuted)}
+  /* ── 桌機結果頁（v105）──
+     只在 900px 以上、而且已經有結果時生效；選單與首頁維持窄欄。
+     斷點要跟 JS 的 DESK 一致：renderPage 靠它決定要不要輸出表格與分欄的標記，
+     900px 以下輸出的 HTML 跟 v104 一模一樣。 */
+  .mode{display:none}
+  @media (min-width:900px){
+    body.result .wrap{max-width:1400px;padding-inline:28px}
+    body.result .about{display:none}
+    body.result .panel.input .hint2{display:none}
+    body.result:not(.viewer) .panel.input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+    body.result .panel.input .row{flex-wrap:nowrap}
+    body.result .panel.input .row input[type=url]{flex:1 1 auto}
+    body.result #go{width:auto;white-space:nowrap}
+    body.result .drop{margin-top:0}
+    body.result .msg{grid-column:1/-1}
+    body.result .split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0 22px;align-items:start}
+    body.result .split[hidden]{display:none}
+    body.result .side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;min-width:0}
+    body.result .split.noside{grid-template-columns:minmax(0,1fr)}
+    body.result .split.noside .side{display:none}
+    body.result .phonewrap,body.result .whybox{grid-column:-2/-1;min-width:0}
+    .side .reset{margin-top:0;flex-wrap:wrap}
+    .side .reset .cur{flex:1 1 100%;white-space:normal}
+    .side .reset button{flex:1}
+    .side .octl{position:static;margin-top:12px;padding:12px;border:1px solid var(--prule);border-radius:12px}
+    .side .octl select{flex:1 1 100%}
+    .side .orail{flex-wrap:wrap;overflow:hidden auto;max-height:260px;margin:2px 0 0;padding:0;position:relative;
+      scrollbar-width:thin}
+    .side .orail button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+    .mode{display:flex;justify-content:flex-end;gap:0;margin-bottom:10px}
+    .mode button{font-size:13px;font-weight:600;padding:7px 16px;border:1px solid var(--line);
+      border-radius:0;background:var(--surface);color:var(--ink2)}
+    .mode button:first-child{border-start-start-radius:8px;border-end-start-radius:8px;border-inline-end:0}
+    .mode button:last-child{border-start-end-radius:8px;border-end-end-radius:8px}
+    .mode button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+    /* 表格自己捲，欄名才黏得住；欄位太多時橫向捲也只捲這一塊，不會撐破整頁 */
+    .out .gridwrap{overflow:auto;max-height:calc(100vh - 110px);border:1px solid var(--prule);border-radius:8px}
+    .out .grid{font-size:13.5px;line-height:1.5;border-collapse:separate;border-spacing:0}
+    .out .grid th,.out .grid td{text-align:start;padding:8px 12px;border-bottom:1px solid var(--prule)}
+    .out .grid thead th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--pmuted);
+      font-size:12px;letter-spacing:0;white-space:nowrap}
+    .out .grid td{min-width:15em;max-width:30em;white-space:pre-wrap;overflow-wrap:anywhere}
+    /* 短內容不折行：中文沒有空格，欄位一多就會被擠成一格一字的直書 */
+    .out .grid td.s{min-width:0;white-space:nowrap}
+    .out .grid .num{text-align:end;font-variant-numeric:tabular-nums}
+    .out .grid td.ttl{font-weight:600}
+    .out .grid tbody tr:hover td{background:var(--sunk)}
+    .out .grid .gh th{background:var(--gold-bg);color:var(--pink);font-size:14px;letter-spacing:0;padding:8px 12px}
+    .out .grid .gh span{margin-inline-start:8px;font-weight:400;font-size:12px;color:var(--pmuted)}
+    .out .grid a{color:var(--gold)}
+
+    /* 卡片：每一段一欄並排（班表就是一天一欄）；沒有分段時卡片本身排成多欄 */
+    .out .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 26px;align-items:start}
+    .out .cols .grp{min-width:0}
+    .out .cols .g-head{position:static;padding-top:2px}
+    .out .cols .grp.now .g-head{border-bottom:2px solid var(--cinnabar)}
+    .out .cols .grp.now .g-name{color:var(--cinnabar)}
+    .out .cols.one{display:block}
+    .out .cols.one ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 26px}
+    .out .cols.one .rec:last-child{border-bottom:1px solid var(--prule)}
+  }
 </style>
 </head>
 <body>
@@ -449,6 +512,7 @@
   <div class="ask" id="ask" hidden></div>
 
   <div class="split" id="split" hidden>
+    <div class="side" id="side">
     <div class="reset"><span class="cur" id="curView"></span><button type="button" id="reView" data-i18n="reset">⇄ Change view</button></div>
     <div class="share" id="share" hidden>
       <h4 data-i18n="share_title">Share this link — it opens to exactly this page</h4>
@@ -457,9 +521,11 @@
       <button type="button" id="shortLink" class="ghost" hidden data-i18n="short_make">Make a short link</button>
       <p id="shortNote" hidden></p>
     </div>
+    </div>
     <section class="phonewrap">
       <p class="phonelabel" data-i18n="ui_who">What the viewer sees</p>
-      <div class="phone" translate="no"><div class="octl" id="octl" hidden></div><div class="out" id="out"></div></div>
+      <div class="mode" id="mode"><button type="button" data-m="table" data-i18n="m_table">Table</button><button type="button" data-m="cards" data-i18n="m_cards">Cards</button></div>
+      <div class="phone" id="phone" translate="no"><div class="octl" id="octl" hidden></div><div class="out" id="out"></div></div>
     </section>
 
     <details class="whybox">
@@ -587,14 +653,14 @@
     <details><summary data-i18n="q6">Are the numbers calculated?</summary><p data-i18n="f6">No. Every number is quoted from the sheet as-is; nothing is summed or computed.</p></details>
   </section>
   <p class="made" id="made" hidden data-i18n="made">Made with <a href='./'>SheetSnap</a> · turn your own spreadsheet into this</p>
-  <p class="ver">SheetSnap v104<button type="button" id="hardReload" data-i18n="reload">Reload latest version</button></p>
+  <p class="ver">SheetSnap v105<button type="button" id="hardReload" data-i18n="reload">Reload latest version</button></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- 改引擎時要把 v 往上加，否則瀏覽器會繼續跑快取裡的舊版 -->
-<script src="detect.js?v=104"></script>
-<script src="i18n.js?v=104"></script>
+<script src="detect.js?v=105"></script>
+<script src="i18n.js?v=105"></script>
 <script>
 var $ = function(id){ return document.getElementById(id) };
 var A = null, raw = null, TABLES = [], cur = 0, sheetKey = 'local';
@@ -753,7 +819,12 @@ function loadFile(file){
     };
     fr.readAsArrayBuffer(file);
   } else {
-    fr.onload = function(e){ SHEETS = []; renderSheetTabs(); say(''); run(parseCSV(e.target.result)) };
+    fr.onload = function(e){
+      // 來源與記憶鍵都要換掉：不設的話沒有分享區塊，
+      // 而先開過 Google 試算表再選 CSV 時，分享連結會指到前一份表。
+      SRC = { type:'file' }; sheetKey = 'file:' + file.name;
+      SHEETS = []; renderSheetTabs(); say(''); run(parseCSV(e.target.result));
+    };
     fr.readAsText(file, 'utf-8');
   }
 }
@@ -946,6 +1017,7 @@ function paint(){
   renderControls(roles.group ? roles.group.name : null);
   $('out').innerHTML = renderPage(shape, roles);
   renderRails();
+  syncDesk(roles);
   var h0 = $('hits'); if(h0) h0.textContent = window.__hits || '';
 }
 
@@ -1266,6 +1338,7 @@ function renderShare(viewId){
    否則 data-v 的索引會對到錯的那個陣列。 */
 var PICKED = [];
 function showPicker(showAll){
+  document.body.classList.remove('result');
   buildViews();
   var el = $('pick');
   var extra = ALL_VIEWS.filter(function(v){
@@ -1293,6 +1366,8 @@ function showPicker(showAll){
 
 function applyView(v, remember){
   VIEW = v;
+  outMode = '';                  // 每種看法各有合適的預設，不沿用上一個看法手動選的
+  document.body.classList.add('result');
   focusFilter = v.filter || null;
   outPicks = {}; whoQ = '';      // 換看法就換一組名字，舊的搜尋字留著沒意義
   $('ovGroup').value = v.group === '__none__' ? '__none__' : v.group;
@@ -1436,7 +1511,10 @@ function renderRails(){
     // 沒特別選哪一段時，軌道要停在「今天」——那是 pudu 最有用的行為。
     // 「全部」永遠是選中狀態，不能拿它當捲動目標，否則永遠停在最左邊。
     var target = outGroup ? g.querySelector('button.on') : g.querySelector('button.now');
-    if(target) g.scrollLeft = Math.max(0, target.offsetLeft - 14);
+    if(target){
+      g.scrollLeft = Math.max(0, target.offsetLeft - 14);
+      if(DESK.matches) g.scrollTop = Math.max(0, target.offsetTop - 8);   // 側欄的籤是折行的，改成上下捲
+    }
   }
   box.hidden = !box.children.length;
 }
@@ -1476,6 +1554,69 @@ function numOf(v){
   var n = parseFloat(t);
   if(!isFinite(n)) return null;
   return neg ? -Math.abs(n) : n;
+}
+
+/* ══ 桌機結果頁 ══
+   斷點要跟 CSS 那條 min-width:900px 一致。
+   搜尋與篩選（#octl）在桌機搬進側欄、手機搬回卡片上方——搬的是同一個節點，
+   事件、輸入到一半的字、選取狀態都還在，不必維護兩份。 */
+var DESK = window.matchMedia('(min-width:900px)');
+var outMode = '';                // '' ＝照看法自動決定；使用者按過才是 table / cards
+function deskMode(roles){
+  if(outMode) return outMode;
+  // 有時間軸的表要看「哪天有什麼」，一天一欄比一列一筆好讀；其餘的在桌機上就是要能對齊比較
+  var timed = (roles.group && roles.group.type === 'date') || (roles.lead && roles.lead.type === 'time');
+  return timed ? 'cards' : 'table';
+}
+function placeControls(){
+  var box = $('octl'), home = DESK.matches ? $('side') : $('phone');
+  if(box.parentNode !== home) home.insertBefore(box, DESK.matches ? $('share') : $('out'));
+}
+function syncDesk(roles){
+  var m = deskMode(roles);
+  [].forEach.call($('mode').children, function(b){
+    b.classList.toggle('on', b.dataset.m === m);
+    b.setAttribute('aria-pressed', b.dataset.m === m);
+  });
+  // 觀看者沒有「換個看法」與分享，表又小到不需要搜尋時，側欄是空的——整條收掉
+  $('split').classList.toggle('noside', VIEWER && $('octl').hidden);
+}
+placeControls();
+DESK.addEventListener('change', function(){
+  placeControls();
+  if(A && VIEW && !$('split').hidden) repaintOut();
+});
+$('mode').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  outMode = b.dataset.m;
+  repaintOut();
+});
+
+/* 表格檢視：照原始欄序、每一欄都給，連卡片上收起來的代碼欄也在——
+   卡片空間小才需要取捨，表格不用。分組的那一欄已經是段落標題，不重複印。 */
+function renderGrid(groups, roles){
+  var cols = [];
+  A.cols.forEach(function(c, i){ if(c.type !== 'empty' && c !== roles.group) cols.push({ c:c, i:i }) });
+  var isNum = function(c){ return c.type === 'number' || c.type === 'money' };
+  return '<div class="gridwrap" tabindex="0"><table class="grid"><thead><tr>' + cols.map(function(x){
+    return '<th scope="col"' + (isNum(x.c) ? ' class="num"' : '') + '>' + esc(x.c.name) + '</th>';
+  }).join('') + '</tr></thead>' + groups.map(function(g){
+    return '<tbody>' + (roles.group
+      ? '<tr class="gh"><th scope="rowgroup" colspan="' + cols.length + '">' + esc(g.label) +
+        (g.sub ? '<span>' + esc(g.sub) + '</span>' : '') + '<span>' + TX('rows', { n:g.rows.length }) + '</span></th></tr>'
+      : '') + g.rows.map(function(rec){
+      return '<tr>' + cols.map(function(x){
+        var v = String(rec.r[x.i] == null ? '' : rec.r[x.i]).trim(), t = x.c.type;
+        var cls = [isNum(x.c) ? 'num' : '', v.length <= 18 || t === 'url' ? 's' : '',
+                   roles.title && x.c.name === roles.title.name ? 'ttl' : ''].filter(Boolean).join(' ');
+        var h = !v ? '' :
+          t === 'phone' ? '<a href="tel:' + esc(v.replace(/[^\d+]/g,'')) + '">' + hl(v) + '</a>' :
+          t === 'email' ? '<a href="mailto:' + esc(v) + '">' + hl(v) + '</a>' :
+          t === 'url' && /^https?:/i.test(v) ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + TX('link') + '</a>' : hl(v);
+        return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + h + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+  }).join('') + '</table></div>';
 }
 
 /* ══ 渲染使用者實際看到的頁面 ══ */
@@ -1660,11 +1801,13 @@ function renderPage(shape, roles){
     g.rows.sort(function(a,b){ return a.mins - b.mins });
   });
 
-  var body = groups.map(function(g){
+  var desk = DESK.matches, now0 = new Date();
+  var nowKey = now0.getFullYear() + '-' + ('0'+(now0.getMonth()+1)).slice(-2) + '-' + ('0'+now0.getDate()).slice(-2);
+  var body = desk && deskMode(roles) === 'table' ? renderGrid(groups, roles) : groups.map(function(g){
     var head = roles.group ? '<div class="g-head"><span class="g-name">' + esc(g.label) + '</span>' +
         (g.sub ? '<span class="g-sub">' + esc(g.sub) + '</span>' : '') +
         '<span class="g-cnt">' + TX('rows', { n:g.rows.length }) + '</span></div>' : '';
-    return head + '<ol>' + g.rows.map(function(rec){
+    return (desk ? '<section class="grp' + (isDate && g.key === nowKey ? ' now' : '') + '">' : '') + head + '<ol>' + g.rows.map(function(rec){
       var r = rec.r;
       var lead = isTime ? (rec.lead || '') : (roles.lead && !isMoney ? cell(r, roles.lead) : '');
       /* 標題欄是數字序號時，光印「1」當列名沒有意義，要連欄名一起印成
@@ -1698,8 +1841,10 @@ function renderPage(shape, roles){
           (metas ? '<div class="metas">' + metas + '</div>' : '') + body +
           (kv ? '<div class="kv">' + kv + '</div>' : '') +
         '</div></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol>' + (desk ? '</section>' : '');
   }).join('');
+  if(desk && deskMode(roles) === 'cards')
+    body = '<div class="cols' + (groups.length < 2 ? ' one' : '') + '">' + body + '</div>';
 
   // 「看重點數字」：重點是上面的摘要，明細收起來，要看再展開。
   // 不收的話跟「直接搜尋」看起來一模一樣。
@@ -1759,6 +1904,7 @@ function repaintOut(){
   var eff = effective();
   $('out').innerHTML = renderPage(eff.shape, eff.roles);
   renderRails();
+  syncDesk(eff.roles);
   var h = $('hits'); if(h) h.textContent = window.__hits || '';
 }
 $('copyDiag').addEventListener('click', function(){
